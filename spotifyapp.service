@@ -1,0 +1,13 @@
+[Unit]
+Description=Spotify Top Music - Flask Application
+After=network.target
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=1
+User=valentinabc
+ExecStart=/usr/bin/env python3 /home/valentinabc/computacion/app.py
+
+[Install]
+WantedBy=multi-user.target

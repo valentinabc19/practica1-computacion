@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Información del Servidor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #121212;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: #242424;
+      border-radius: 20px;
+      padding: 48px;
+      max-width: 480px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .icon { font-size: 3rem; margin-bottom: 16px; }
+    h1 { font-size: 1.8rem; font-weight: 900; margin-bottom: 32px; }
+    .info-row {
+      background: #181818;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .label { color: #B3B3B3; font-size: 0.85rem; }
+    .value { font-weight: 600; font-size: 1rem; color: #1DB954; }
+    .back {
+      display: inline-block;
+      margin-top: 24px;
+      padding: 12px 28px;
+      background: #1DB954;
+      color: #000;
+      font-weight: 700;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .back:hover { background: #1ed760; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">🖥</div>
+    <h1>Información del Servidor</h1>
+    <div class="info-row">
+      <span class="label">Hostname</span>
+      <span class="value">{{ hostname }}</span>
+    </div>
+    <div class="info-row">
+      <span class="label">IP del Servidor</span>
+      <span class="value">{{ ip }}</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Servicio</span>
+      <span class="value">Spotify Top App</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Puerto</span>
+      <span class="value">5000</span>
+    </div>
+    <a href="/" class="back">← Volver al Top</a>
+  </div>
+</body>
+</html>

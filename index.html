@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spotify Top Charts 🎵</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Circular+Std:wght@400;700&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #1DB954;
+      --black: #121212;
+      --dark: #181818;
+      --card: #242424;
+      --hover: #2a2a2a;
+      --text: #FFFFFF;
+      --muted: #B3B3B3;
+      --gold: #FFD700;
+      --silver: #C0C0C0;
+      --bronze: #CD7F32;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      width: 240px;
+      background: #000;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px;
+    }
+
+    .logo svg { width: 36px; height: 36px; }
+    .logo span { font-size: 1.4rem; font-weight: 900; color: var(--text); }
+
+    .nav-links { display: flex; flex-direction: column; gap: 4px; }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--text);
+      background: var(--hover);
+    }
+
+    .nav-link.active { color: var(--green); }
+
+    /* ── MAIN ── */
+    .main {
+      margin-left: 240px;
+      padding: 0 32px 80px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(180deg, #1a472a 0%, #121212 70%);
+      padding: 80px 32px 40px;
+      margin: 0 -32px 32px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green);
+      color: #000;
+      font-weight: 700;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 span { color: var(--green); }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-top: 12px;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .hero-meta img {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .hero-meta span { font-size: 0.85rem; color: var(--muted); }
+    .hero-meta strong { color: var(--text); }
+
+    /* ── CONTROLS ── */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .play-btn {
+      width: 56px; height: 56px;
+      background: var(--green);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, background 0.2s;
+      box-shadow: 0 8px 24px rgba(29,185,84,0.4);
+    }
+
+    .play-btn:hover { transform: scale(1.06); background: #1ed760; }
+
+    .col-labels {
+      display: grid;
+      grid-template-columns: 40px 1fr 200px 120px 80px;
+      gap: 16px;
+      padding: 0 16px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+      border-bottom: 1px solid #2a2a2a;
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+    }
+
+    /* ── SONG ROWS ── */
+    .song-row {
+      display: grid;
+      grid-template-columns: 40px 1fr 200px 120px 80px;
+      gap: 16px;
+      align-items: center;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+    }
+
+    .song-row:hover { background: var(--hover); }
+
+    .song-row:hover .pos-num { display: none; }
+    .song-row .play-icon { display: none; }
+    .song-row:hover .play-icon { display: flex; }
+
+    .pos-num {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .pos-num.top1 { color: var(--gold); font-size: 1.2rem; }
+    .pos-num.top2 { color: var(--silver); }
+    .pos-num.top3 { color: var(--bronze); }
+
+    .play-icon {
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .song-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .cover-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .cover {
+      width: 44px; height: 44px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: var(--card);
+    }
+
+    .rank-badge {
+      position: absolute;
+      top: -6px; left: -6px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      font-size: 0.55rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge-1 { background: var(--gold); color: #000; }
+    .badge-2 { background: var(--silver); color: #000; }
+    .badge-3 { background: var(--bronze); color: #fff; }
+
+    .song-text { overflow: hidden; }
+
+    .song-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-artist {
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .song-album {
+      font-size: 0.85rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .streams-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .streams-badge::before {
+      content: '▶';
+      font-size: 0.6rem;
+      color: var(--green);
+    }
+
+    .duration {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .genre-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* ── STATS CARDS ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: background 0.2s;
+    }
+
+    .stat-card:hover { background: var(--hover); }
+
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .stat-card h3 { font-size: 1.6rem; font-weight: 900; }
+    .stat-card p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .section-header h2 { font-size: 1.5rem; font-weight: 900; }
+    .see-all { color: var(--muted); font-size: 0.8rem; font-weight: 700; text-decoration: none; letter-spacing: 1px; text-transform: uppercase; }
+    .see-all:hover { color: var(--text); }
+
+    /* ── GENRE PILLS ── */
+    .genres {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .genre-pill {
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .genre-pill.active {
+      background: var(--green);
+      color: #000;
+    }
+
+    .genre-pill:not(.active) {
+      background: var(--card);
+      color: var(--muted);
+      border-color: #333;
+    }
+
+    .genre-pill:not(.active):hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #777; }
+
+    /* ── FOOTER ── */
+    .mini-player {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 70px;
+      background: #282828;
+      border-top: 1px solid #3e3e3e;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 16px;
+      z-index: 200;
+    }
+
+    .now-playing {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 300px;
+    }
+
+    .now-cover {
+      width: 44px; height: 44px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .now-text .title { font-size: 0.85rem; font-weight: 600; }
+    .now-text .artist { font-size: 0.75rem; color: var(--muted); }
+
+    .player-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .player-btns {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .player-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      transition: color 0.15s;
+    }
+    .player-btn:hover { color: var(--text); }
+    .player-btn.main-btn { color: var(--text); font-size: 1.5rem; }
+
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 500px;
+    }
+
+    .time { font-size: 0.7rem; color: var(--muted); min-width: 35px; }
+
+    .bar {
+      flex: 1;
+      height: 4px;
+      background: #555;
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .bar-fill {
+      width: 35%;
+      height: 100%;
+      background: var(--green);
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .bar-fill::after {
+      content: '';
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--text);
+      position: absolute;
+      right: -6px; top: -4px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .bar:hover .bar-fill::after { opacity: 1; }
+    .bar:hover .bar-fill { background: #1ed760; }
+
+    .links {
+      display: flex;
+      gap: 16px;
+    }
+
+    .info-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      transition: color 0.2s;
+    }
+
+    .info-link:hover { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 0 16px 80px; }
+      .col-labels, .song-row { grid-template-columns: 30px 1fr 80px; }
+      .song-album, .col-labels .album-col { display: none; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .progress-bar { width: 200px; }
+      .links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="#1DB954">
+      <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+    </svg>
+    <span>Charts</span>
+  </div>
+
+  <nav class="nav-links">
+    <a href="/" class="nav-link active">
+      <svg width="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 13v8h8v-8h-8zM3 21h8v-8H3v8zM3 3v8h8V3H3zm13.66-1.31L11 7.34 16.66 13l5.66-5.66-5.66-5.65z"/></svg>
+      Top Charts
+    </a>
+    <a href="/health" class="nav-link">
+      <svg width="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      Estado / Health
+    </a>
+    <a href="/info" class="nav-link">
+      <svg width="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+      Servidor / Info
+    </a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="hero">
+    <div class="hero-tag">
+      🌍 Global
+    </div>
+    <h1>Top 10 <span>Spotify</span><br>Charts</h1>
+    <p>Las canciones más escuchadas del mundo</p>
+    <div class="hero-meta">
+      <div style="width:28px;height:28px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:900;color:#000">S</div>
+      <span><strong>Spotify</strong> · 10 canciones · Actualizado hoy</span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(29,185,84,0.15);">🎵</div>
+      <div>
+        <h3>10</h3>
+        <p>Canciones en el Top</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(232,17,91,0.15);">▶</div>
+      <div>
+        <h3>28.4B</h3>
+        <p>Streams totales</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(80,155,245,0.15);">🌎</div>
+      <div>
+        <h3>195</h3>
+        <p>Países incluidos</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENRE FILTER -->
+  <div class="genres">
+    <div class="genre-pill active">Todos</div>
+    <div class="genre-pill">Pop</div>
+    <div class="genre-pill">Hip-Hop</div>
+    <div class="genre-pill">K-Pop</div>
+    <div class="genre-pill">R&B</div>
+    <div class="genre-pill">Electro</div>
+  </div>
+
+  <!-- CONTROLS + LABELS -->
+  <div class="controls">
+    <button class="play-btn">
+      <svg width="22" viewBox="0 0 24 24" fill="#000"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+  </div>
+
+  <div class="col-labels">
+    <span>#</span>
+    <span>Título</span>
+    <span class="album-col">Álbum</span>
+    <span>Streams</span>
+    <span style="text-align:right">Duración</span>
+  </div>
+
+  <!-- SONG LIST -->
+  {% for song in songs %}
+  <div class="song-row">
+    <!-- Position -->
+    <div style="position:relative;display:flex;align-items:center;justify-content:center;">
+      <span class="pos-num {% if song.position == 1 %}top1{% elif song.position == 2 %}top2{% elif song.position == 3 %}top3{% endif %}">
+        {{ song.position }}
+      </span>
+      <span class="play-icon">
+        <svg width="16" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+      </span>
+    </div>
+
+    <!-- Song Info -->
+    <div class="song-info">
+      <div class="cover-wrap">
+        <img class="cover" src="{{ song.cover }}" alt="{{ song.title }}" loading="lazy"
+             onerror="this.style.background='{{ song.color }}'">
+        {% if song.position <= 3 %}
+        <div class="rank-badge badge-{{ song.position }}">{{ song.position }}</div>
+        {% endif %}
+      </div>
+      <div class="song-text">
+        <div class="song-title">{{ song.title }}</div>
+        <div class="song-artist">{{ song.artist }}</div>
+      </div>
+    </div>
+
+    <!-- Album -->
+    <div class="song-album">{{ song.album }}</div>
+
+    <!-- Streams -->
+    <div class="streams-badge">{{ song.streams }}</div>
+
+    <!-- Duration -->
+    <div class="duration">{{ song.duration }}</div>
+  </div>
+  {% endfor %}
+</main>
+
+<!-- MINI PLAYER -->
+<footer class="mini-player">
+  <div class="now-playing">
+    <img class="now-cover" src="{{ songs[0].cover }}" alt="now playing" onerror="this.style.background='#1DB954'">
+    <div class="now-text">
+      <div class="title">{{ songs[0].title }}</div>
+      <div class="artist">{{ songs[0].artist }}</div>
+    </div>
+  </div>
+
+  <div class="player-center">
+    <div class="player-btns">
+      <button class="player-btn">⇄</button>
+      <button class="player-btn">⏮</button>
+      <button class="player-btn main-btn">⏸</button>
+      <button class="player-btn">⏭</button>
+      <button class="player-btn">↻</button>
+    </div>
+    <div class="progress-bar">
+      <span class="time">1:12</span>
+      <div class="bar"><div class="bar-fill"></div></div>
+      <span class="time" style="text-align:right">{{ songs[0].duration }}</span>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="" class="info-link">💚</a>
+  </div>
+</footer>
+
+<script>
+  // Genre filter
+  document.querySelectorAll('.genre-pill').forEach(pill => {
+    pill.addEventListener('click', function() {
+      document.querySelector('.genre-pill.active').classList.remove('active');
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
